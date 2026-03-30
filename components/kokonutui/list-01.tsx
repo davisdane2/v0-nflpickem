@@ -1,59 +1,53 @@
 import { cn } from "@/lib/utils"
-import { ArrowUpRight, ArrowDownLeft, Wallet, SendHorizontal, QrCode, Plus, ArrowRight, CreditCard } from "lucide-react"
+import { CheckCircle2, XCircle, Clock, ArrowRight, ClipboardList } from "lucide-react"
 
-interface AccountItem {
+interface PickItem {
   id: string
-  title: string
-  description?: string
-  balance: string
-  type: "savings" | "checking" | "investment" | "debt"
+  awayTeam: string
+  homeTeam: string
+  myPick: string
+  result: "win" | "loss" | "pending"
+  gameTime: string
 }
 
 interface List01Props {
-  totalBalance?: string
-  accounts?: AccountItem[]
+  weekNum?: number
+  record?: string
+  picks?: PickItem[]
   className?: string
 }
 
-const ACCOUNTS: AccountItem[] = [
-  {
-    id: "1",
-    title: "Main Savings",
-    description: "Personal savings",
-    balance: "$8,459.45",
-    type: "savings",
-  },
-  {
-    id: "2",
-    title: "Checking Account",
-    description: "Daily expenses",
-    balance: "$2,850.00",
-    type: "checking",
-  },
-  {
-    id: "3",
-    title: "Investment Portfolio",
-    description: "Stock & ETFs",
-    balance: "$15,230.80",
-    type: "investment",
-  },
-  {
-    id: "4",
-    title: "Credit Card",
-    description: "Pending charges",
-    balance: "$1,200.00",
-    type: "debt",
-  },
-  {
-    id: "5",
-    title: "Savings Account",
-    description: "Emergency fund",
-    balance: "$3,000.00",
-    type: "savings",
-  },
+const PICKS: PickItem[] = [
+  { id: "1", awayTeam: "KC", homeTeam: "BUF", myPick: "KC", result: "win", gameTime: "Sun 4:25 PM" },
+  { id: "2", awayTeam: "PHI", homeTeam: "DAL", myPick: "DAL", result: "loss", gameTime: "Sun 4:25 PM" },
+  { id: "3", awayTeam: "SF", homeTeam: "LAR", myPick: "SF", result: "win", gameTime: "Sun 1:00 PM" },
+  { id: "4", awayTeam: "MIA", homeTeam: "NE", myPick: "MIA", result: "pending", gameTime: "Sun 1:00 PM" },
+  { id: "5", awayTeam: "GB", homeTeam: "CHI", myPick: "GB", result: "pending", gameTime: "Sun 1:00 PM" },
+  { id: "6", awayTeam: "DEN", homeTeam: "LV", myPick: "DEN", result: "win", gameTime: "Sun 4:05 PM" },
 ]
 
-export default function List01({ totalBalance = "$26,540.25", accounts = ACCOUNTS, className }: List01Props) {
+const resultConfig = {
+  win: {
+    icon: CheckCircle2,
+    class: "text-emerald-600 dark:text-emerald-400",
+    bg: "bg-emerald-100 dark:bg-emerald-900/30",
+    label: "W",
+  },
+  loss: {
+    icon: XCircle,
+    class: "text-red-600 dark:text-red-400",
+    bg: "bg-red-100 dark:bg-red-900/30",
+    label: "L",
+  },
+  pending: {
+    icon: Clock,
+    class: "text-amber-600 dark:text-amber-400",
+    bg: "bg-amber-100 dark:bg-amber-900/30",
+    label: "–",
+  },
+}
+
+export default function List01({ weekNum = 18, record = "8-4", picks = PICKS, className }: List01Props) {
   return (
     <div
       className={cn(
@@ -64,65 +58,67 @@ export default function List01({ totalBalance = "$26,540.25", accounts = ACCOUNT
         className,
       )}
     >
-      {/* Total Balance Section */}
       <div className="p-4 border-b border-zinc-100 dark:border-zinc-800">
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">Total Balance</p>
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{totalBalance}</h1>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">Week {weekNum} Picks</p>
+        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+          {record} <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">this week</span>
+        </h1>
       </div>
 
-      {/* Accounts List */}
       <div className="p-3">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">Your Accounts</h2>
+          <h2 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">Your Picks</h2>
         </div>
 
         <div className="space-y-1">
-          {accounts.map((account) => (
-            <div
-              key={account.id}
-              className={cn(
-                "group flex items-center justify-between",
-                "p-2 rounded-lg",
-                "hover:bg-zinc-100 dark:hover:bg-zinc-800/50",
-                "transition-all duration-200",
-              )}
-            >
-              <div className="flex items-center gap-2">
-                <div
-                  className={cn("p-1.5 rounded-lg", {
-                    "bg-emerald-100 dark:bg-emerald-900/30": account.type === "savings",
-                    "bg-blue-100 dark:bg-blue-900/30": account.type === "checking",
-                    "bg-purple-100 dark:bg-purple-900/30": account.type === "investment",
-                  })}
+          {picks.map((pick) => {
+            const cfg = resultConfig[pick.result]
+            const Icon = cfg.icon
+            return (
+              <div
+                key={pick.id}
+                className={cn(
+                  "group flex items-center justify-between",
+                  "p-2 rounded-lg",
+                  "hover:bg-zinc-100 dark:hover:bg-zinc-800/50",
+                  "transition-all duration-200",
+                )}
+              >
+                <div className="flex items-center gap-2">
+                  <div className={cn("p-1.5 rounded-lg", cfg.bg)}>
+                    <Icon className={cn("w-3.5 h-3.5", cfg.class)} />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                      {pick.awayTeam}{" "}
+                      <span className="text-zinc-400 dark:text-zinc-500">@</span>{" "}
+                      {pick.homeTeam}
+                    </h3>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Pick:{" "}
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                        {pick.myPick}
+                      </span>{" "}
+                      · {pick.gameTime}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={cn(
+                    "text-xs font-bold w-6 text-center",
+                    cfg.class,
+                  )}
                 >
-                  {account.type === "savings" && (
-                    <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  )}
-                  {account.type === "checking" && <QrCode className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
-                  {account.type === "investment" && (
-                    <ArrowUpRight className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  )}
-                  {account.type === "debt" && <CreditCard className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />}
-                </div>
-                <div>
-                  <h3 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">{account.title}</h3>
-                  {account.description && (
-                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{account.description}</p>
-                  )}
-                </div>
+                  {cfg.label}
+                </span>
               </div>
-
-              <div className="text-right">
-                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">{account.balance}</span>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
-      {/* Updated footer with four buttons */}
       <div className="p-2 border-t border-zinc-100 dark:border-zinc-800">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             className={cn(
@@ -136,40 +132,8 @@ export default function List01({ totalBalance = "$26,540.25", accounts = ACCOUNT
               "transition-all duration-200",
             )}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add</span>
-          </button>
-          <button
-            type="button"
-            className={cn(
-              "flex items-center justify-center gap-2",
-              "py-2 px-3 rounded-lg",
-              "text-xs font-medium",
-              "bg-zinc-900 dark:bg-zinc-50",
-              "text-zinc-50 dark:text-zinc-900",
-              "hover:bg-zinc-800 dark:hover:bg-zinc-200",
-              "shadow-sm hover:shadow",
-              "transition-all duration-200",
-            )}
-          >
-            <SendHorizontal className="w-3.5 h-3.5" />
-            <span>Send</span>
-          </button>
-          <button
-            type="button"
-            className={cn(
-              "flex items-center justify-center gap-2",
-              "py-2 px-3 rounded-lg",
-              "text-xs font-medium",
-              "bg-zinc-900 dark:bg-zinc-50",
-              "text-zinc-50 dark:text-zinc-900",
-              "hover:bg-zinc-800 dark:hover:bg-zinc-200",
-              "shadow-sm hover:shadow",
-              "transition-all duration-200",
-            )}
-          >
-            <ArrowDownLeft className="w-3.5 h-3.5" />
-            <span>Top-up</span>
+            <ClipboardList className="w-3.5 h-3.5" />
+            <span>Edit Picks</span>
           </button>
           <button
             type="button"
@@ -185,11 +149,10 @@ export default function List01({ totalBalance = "$26,540.25", accounts = ACCOUNT
             )}
           >
             <ArrowRight className="w-3.5 h-3.5" />
-            <span>More</span>
+            <span>View Results</span>
           </button>
         </div>
       </div>
     </div>
   )
 }
-

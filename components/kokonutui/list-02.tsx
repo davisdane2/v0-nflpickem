@@ -1,101 +1,36 @@
 import { cn } from "@/lib/utils"
-import {
-  ArrowUpRight,
-  ArrowDownLeft,
-  Wallet,
-  ShoppingCart,
-  CreditCard,
-  type LucideIcon,
-  ArrowRight,
-} from "lucide-react"
+import { Trophy, ArrowRight, Medal } from "lucide-react"
 
-interface Transaction {
+interface StandingEntry {
   id: string
-  title: string
-  amount: string
-  type: "incoming" | "outgoing"
-  category: string
-  icon: LucideIcon
-  timestamp: string
-  status: "completed" | "pending" | "failed"
+  rank: number
+  playerName: string
+  wins: number
+  losses: number
+  pickPct: string
 }
 
 interface List02Props {
-  transactions?: Transaction[]
+  standings?: StandingEntry[]
   className?: string
 }
 
-const categoryStyles = {
-  shopping: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100",
-  food: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100",
-  transport: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100",
-  entertainment: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100",
-}
-
-const TRANSACTIONS: Transaction[] = [
-  {
-    id: "1",
-    title: "Apple Store Purchase",
-    amount: "$999.00",
-    type: "outgoing",
-    category: "shopping",
-    icon: ShoppingCart,
-    timestamp: "Today, 2:45 PM",
-    status: "completed",
-  },
-  {
-    id: "2",
-    title: "Salary Deposit",
-    amount: "$4,500.00",
-    type: "incoming",
-    category: "transport",
-    icon: Wallet,
-    timestamp: "Today, 9:00 AM",
-    status: "completed",
-  },
-  {
-    id: "3",
-    title: "Netflix Subscription",
-    amount: "$15.99",
-    type: "outgoing",
-    category: "entertainment",
-    icon: CreditCard,
-    timestamp: "Yesterday",
-    status: "pending",
-  },
-  {
-    id: "4",
-    title: "Apple Store Purchase",
-    amount: "$999.00",
-    type: "outgoing",
-    category: "shopping",
-    icon: ShoppingCart,
-    timestamp: "Today, 2:45 PM",
-    status: "completed",
-  },
-  {
-    id: "5",
-    title: "Supabase Subscription",
-    amount: "$15.99",
-    type: "outgoing",
-    category: "entertainment",
-    icon: CreditCard,
-    timestamp: "Yesterday",
-    status: "pending",
-  },
-  {
-    id: "6",
-    title: "Vercel Subscription",
-    amount: "$15.99",
-    type: "outgoing",
-    category: "entertainment",
-    icon: CreditCard,
-    timestamp: "Yesterday",
-    status: "pending",
-  },
+const STANDINGS: StandingEntry[] = [
+  { id: "1", rank: 1, playerName: "DaneD",    wins: 112, losses: 72,  pickPct: "60.9%" },
+  { id: "2", rank: 2, playerName: "GrindTime", wins: 108, losses: 76,  pickPct: "58.7%" },
+  { id: "3", rank: 3, playerName: "PickKing",  wins: 105, losses: 79,  pickPct: "57.1%" },
+  { id: "4", rank: 4, playerName: "NFLNerd",   wins: 101, losses: 83,  pickPct: "54.9%" },
+  { id: "5", rank: 5, playerName: "Touchdown",  wins: 99,  losses: 85,  pickPct: "53.8%" },
+  { id: "6", rank: 6, playerName: "BlitzQueen", wins: 97,  losses: 87,  pickPct: "52.7%" },
 ]
 
-export default function List02({ transactions = TRANSACTIONS, className }: List02Props) {
+const rankStyles: Record<number, { bg: string; text: string }> = {
+  1: { bg: "bg-amber-100 dark:bg-amber-900/30", text: "text-amber-600 dark:text-amber-400" },
+  2: { bg: "bg-zinc-100 dark:bg-zinc-800", text: "text-zinc-500 dark:text-zinc-400" },
+  3: { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-600 dark:text-orange-400" },
+}
+
+export default function List02({ standings = STANDINGS, className }: List02Props) {
   return (
     <div
       className={cn(
@@ -109,60 +44,61 @@ export default function List02({ transactions = TRANSACTIONS, className }: List0
       <div className="p-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Recent Activity
-            <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400 ml-1">(23 transactions)</span>
+            Season Standings
+            <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400 ml-1">· Week 18</span>
           </h2>
-          <span className="text-xs text-zinc-600 dark:text-zinc-400">This Month</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">2024–25</span>
         </div>
 
         <div className="space-y-1">
-          {transactions.map((transaction) => (
-            <div
-              key={transaction.id}
-              className={cn(
-                "group flex items-center gap-3",
-                "p-2 rounded-lg",
-                "hover:bg-zinc-100 dark:hover:bg-zinc-800/50",
-                "transition-all duration-200",
-              )}
-            >
+          {standings.map((entry) => {
+            const rankStyle = rankStyles[entry.rank] ?? {
+              bg: "bg-zinc-50 dark:bg-zinc-900",
+              text: "text-zinc-400 dark:text-zinc-500",
+            }
+            return (
               <div
+                key={entry.id}
                 className={cn(
+                  "group flex items-center gap-3",
                   "p-2 rounded-lg",
-                  "bg-zinc-100 dark:bg-zinc-800",
-                  "border border-zinc-200 dark:border-zinc-700",
+                  "hover:bg-zinc-100 dark:hover:bg-zinc-800/50",
+                  "transition-all duration-200",
                 )}
               >
-                <transaction.icon className="w-4 h-4 text-zinc-900 dark:text-zinc-100" />
-              </div>
-
-              <div className="flex-1 flex items-center justify-between min-w-0">
-                <div className="space-y-0.5">
-                  <h3 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">{transaction.title}</h3>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{transaction.timestamp}</p>
-                </div>
-
-                <div className="flex items-center gap-1.5 pl-3">
-                  <span
-                    className={cn(
-                      "text-xs font-medium",
-                      transaction.type === "incoming"
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400",
-                    )}
-                  >
-                    {transaction.type === "incoming" ? "+" : "-"}
-                    {transaction.amount}
-                  </span>
-                  {transaction.type === "incoming" ? (
-                    <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <div
+                  className={cn(
+                    "w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0",
+                    rankStyle.bg,
+                  )}
+                >
+                  {entry.rank <= 3 ? (
+                    <Medal className={cn("w-3.5 h-3.5", rankStyle.text)} />
                   ) : (
-                    <ArrowUpRight className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                    <span className={cn("text-[11px] font-bold", rankStyle.text)}>{entry.rank}</span>
                   )}
                 </div>
+
+                <div className="flex-1 flex items-center justify-between min-w-0">
+                  <div className="space-y-0.5">
+                    <h3 className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                      {entry.playerName}
+                    </h3>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {entry.wins}–{entry.losses}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 pl-3">
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      {entry.pickPct}
+                    </span>
+                    <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
@@ -182,16 +118,12 @@ export default function List02({ transactions = TRANSACTIONS, className }: List0
             "transform transition-all duration-200",
             "hover:-translate-y-0.5",
             "active:translate-y-0",
-            "focus:outline-none focus:ring-2",
-            "focus:ring-zinc-500 dark:focus:ring-zinc-400",
-            "focus:ring-offset-2 dark:focus:ring-offset-zinc-900",
           )}
         >
-          <span>View All Transactions</span>
+          <span>View Full Standings</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
   )
 }
-
