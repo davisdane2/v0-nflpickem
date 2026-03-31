@@ -1,7 +1,7 @@
 "use client"
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Bell, ChevronRight } from "lucide-react"
+import { Bell, ChevronRight, ClipboardList } from "lucide-react"
 import Profile01 from "./profile-01"
 import Link from "next/link"
 import { ThemeToggle } from "../theme-toggle"
@@ -18,46 +18,68 @@ export default function TopNav() {
   ]
 
   return (
-    <nav className="px-3 sm:px-6 flex items-center justify-between bg-white dark:bg-[#0F0F12] border-b border-gray-200 dark:border-[#1F1F23] h-full">
-      <div className="font-medium text-sm hidden sm:flex items-center space-x-1 truncate max-w-[300px]">
+    <nav className="px-4 sm:px-6 flex items-center justify-between bg-card border-b border-border h-full gap-4">
+      {/* Breadcrumb */}
+      <div className="font-medium text-sm hidden sm:flex items-center gap-1 truncate max-w-[300px]">
         {breadcrumbs.map((item, index) => (
           <div key={item.label} className="flex items-center">
-            {index > 0 && <ChevronRight className="h-4 w-4 text-gray-500 dark:text-gray-400 mx-1" />}
+            {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground mx-0.5" />}
             {item.href ? (
               <Link
                 href={item.href}
-                className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
                 {item.label}
               </Link>
             ) : (
-              <span className="text-gray-900 dark:text-gray-100">{item.label}</span>
+              <span className="text-foreground font-semibold">{item.label}</span>
             )}
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 ml-auto sm:ml-0">
+      {/* Week pill — center */}
+      <div className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted border border-border">
+        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Week</span>
+        <span className="text-sm font-black text-foreground" style={{ fontFamily: "var(--font-barlow)" }}>18</span>
+        <span className="w-px h-3 bg-border mx-0.5" />
+        <span className="text-xs text-muted-foreground">Picks due Sun 1:00 PM ET</span>
+      </div>
+
+      {/* Right controls */}
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto md:ml-0">
+        {/* Quick picks CTA */}
+        <Link
+          href="/picks"
+          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-foreground text-xs font-bold hover:opacity-90 transition-opacity"
+        >
+          <ClipboardList className="h-3.5 w-3.5" />
+          Make Picks
+        </Link>
+
         <button
           type="button"
-          className="p-1.5 sm:p-2 hover:bg-gray-100 dark:hover:bg-[#1F1F23] rounded-full transition-colors"
+          className="p-2 hover:bg-muted rounded-full transition-colors relative"
           title="Notifications"
         >
-          <Bell className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-300" />
+          <Bell className="h-4 w-4 text-muted-foreground" />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive" />
         </button>
 
         <ThemeToggle />
 
         <DropdownMenu>
           <DropdownMenuTrigger className="focus:outline-none">
-            <div className="w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-50 flex items-center justify-center ring-2 ring-gray-200 dark:ring-[#2B2B30] cursor-pointer">
-              <span className="text-xs font-bold text-zinc-50 dark:text-zinc-900">DD</span>
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center ring-2 ring-border cursor-pointer hover:ring-accent transition-all">
+              <span className="text-xs font-black text-primary-foreground" style={{ fontFamily: "var(--font-barlow)" }}>
+                DD
+              </span>
             </div>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
             sideOffset={8}
-            className="w-[280px] sm:w-80 bg-background border-border rounded-lg shadow-lg"
+            className="w-[280px] sm:w-80 bg-card border-border rounded-xl shadow-xl"
           >
             <Profile01
               name="DaneD"

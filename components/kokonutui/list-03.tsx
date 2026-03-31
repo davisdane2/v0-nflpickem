@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 import { Clock, CheckCircle2, Lock, ArrowRight } from "lucide-react"
-import React from "react"
+import Image from "next/image"
 
 interface GameItem {
   id: string
@@ -13,6 +13,8 @@ interface GameItem {
   status: "open" | "locked" | "final"
   awayScore?: number
   homeScore?: number
+  awayHelmet?: string
+  homeHelmet?: string
 }
 
 interface List03Props {
@@ -23,20 +25,20 @@ interface List03Props {
 const statusConfig = {
   open: {
     icon: Clock,
-    class: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-100 dark:bg-emerald-900/30",
+    labelClass: "text-emerald-500",
+    dotClass: "bg-emerald-500",
     label: "Open",
   },
   locked: {
     icon: Lock,
-    class: "text-amber-600 dark:text-amber-400",
-    bg: "bg-amber-100 dark:bg-amber-900/30",
+    labelClass: "text-amber-500",
+    dotClass: "bg-amber-500",
     label: "Locked",
   },
   final: {
     icon: CheckCircle2,
-    class: "text-zinc-500 dark:text-zinc-400",
-    bg: "bg-zinc-100 dark:bg-zinc-800",
+    labelClass: "text-muted-foreground",
+    dotClass: "bg-muted-foreground",
     label: "Final",
   },
 }
@@ -96,121 +98,192 @@ const GAMES: GameItem[] = [
     myPick: "GB",
     status: "open",
   },
+  {
+    id: "6",
+    awayTeam: "DEN",
+    awayCity: "Denver",
+    homeTeam: "LV",
+    homeCity: "Las Vegas",
+    gameTime: "Sun 4:05 PM ET",
+    myPick: "DEN",
+    status: "open",
+  },
 ]
+
+/** Helmet placeholder — shows team abbr until real image is supplied */
+function HelmetPlaceholder({
+  abbr,
+  src,
+  isSelected,
+  size = "md",
+}: {
+  abbr: string
+  src?: string
+  isSelected: boolean
+  size?: "sm" | "md"
+}) {
+  const dim = size === "sm" ? "w-10 h-10" : "w-14 h-14"
+
+  return (
+    <div
+      className={cn(
+        "relative rounded-xl flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200",
+        dim,
+        isSelected
+          ? "ring-2 ring-accent bg-accent/10"
+          : "ring-1 ring-border bg-muted"
+      )}
+    >
+      {src ? (
+        <Image
+          src={src}
+          alt={`${abbr} helmet`}
+          fill
+          className="object-contain p-1"
+        />
+      ) : (
+        <span
+          className={cn(
+            "text-xs font-black leading-none tracking-tight",
+            isSelected ? "text-accent" : "text-muted-foreground"
+          )}
+          style={{ fontFamily: "var(--font-barlow)" }}
+        >
+          {abbr}
+        </span>
+      )}
+    </div>
+  )
+}
 
 export default function List03({ games = GAMES, className }: List03Props) {
   return (
-    <div className={cn("w-full overflow-x-auto scrollbar-none", className)}>
-      <div className="flex gap-3 min-w-full p-1">
+    <div className={cn("w-full overflow-x-auto pb-2", className)}>
+      <div className="flex gap-3 min-w-full px-0.5 py-1">
         {games.map((game) => {
           const cfg = statusConfig[game.status]
           const StatusIcon = cfg.icon
           const isFinal = game.status === "final"
+          const awayWon = isFinal ? (game.awayScore ?? 0) > (game.homeScore ?? 0) : null
           const myPickWon =
             isFinal && game.myPick
-              ? (game.myPick === game.awayTeam && (game.awayScore ?? 0) > (game.homeScore ?? 0)) ||
-                (game.myPick === game.homeTeam && (game.homeScore ?? 0) > (game.awayScore ?? 0))
+              ? (game.myPick === game.awayTeam && awayWon === true) ||
+                (game.myPick === game.homeTeam && awayWon === false)
               : null
 
           return (
             <div
               key={game.id}
               className={cn(
-                "flex flex-col",
-                "w-[240px] shrink-0",
-                "bg-white dark:bg-zinc-900/70",
-                "rounded-xl",
-                "border border-zinc-100 dark:border-zinc-800",
-                "hover:border-zinc-200 dark:hover:border-zinc-700",
-                "transition-all duration-200",
-                "shadow-sm backdrop-blur-xl",
+                "flex flex-col w-[220px] shrink-0 rounded-2xl border border-border bg-card",
+                "hover:border-accent/40 hover:shadow-md transition-all duration-200",
               )}
             >
-              <div className="p-4 space-y-3">
-                <div className="flex items-start justify-between">
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{game.gameTime}</span>
+              {/* Header */}
+              <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-border">
+                <span className="text-[10px] text-muted-foreground font-medium">{game.gameTime}</span>
+                <div className={cn("flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide", cfg.labelClass)}>
+                  <span className={cn("w-1.5 h-1.5 rounded-full", cfg.dotClass)} />
+                  {cfg.label}
+                </div>
+              </div>
+
+              {/* Teams */}
+              <div className="px-4 py-4 space-y-3">
+                {[
+                  {
+                    abbr: game.awayTeam,
+                    city: game.awayCity,
+                    score: game.awayScore,
+                    helmet: game.awayHelmet,
+                    won: awayWon,
+                    label: "Away",
+                  },
+                  {
+                    abbr: game.homeTeam,
+                    city: game.homeCity,
+                    score: game.homeScore,
+                    helmet: game.homeHelmet,
+                    won: awayWon === null ? null : !awayWon,
+                    label: "Home",
+                  },
+                ].map((team, ti) => {
+                  const isPicked = game.myPick === team.abbr
+                  return (
+                    <div key={ti} className="flex items-center gap-3">
+                      {/* Helmet image / placeholder */}
+                      <HelmetPlaceholder
+                        abbr={team.abbr}
+                        src={team.helmet}
+                        isSelected={isPicked}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-1">
+                          <span
+                            className={cn(
+                              "text-sm font-black leading-none truncate",
+                              isPicked ? "text-accent" : "text-foreground"
+                            )}
+                            style={{ fontFamily: "var(--font-barlow)" }}
+                          >
+                            {team.abbr}
+                          </span>
+                          {isFinal && team.score !== undefined && (
+                            <span
+                              className={cn(
+                                "text-base font-black leading-none tabular-nums",
+                                team.won === true ? "text-foreground" : "text-muted-foreground"
+                              )}
+                              style={{ fontFamily: "var(--font-barlow)" }}
+                            >
+                              {team.score}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-muted-foreground leading-none">{team.city}</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Pick indicator */}
+              <div className="px-4 pb-3">
+                {game.myPick ? (
                   <div
                     className={cn(
-                      "px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1",
-                      cfg.bg,
-                      cfg.class,
+                      "text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg inline-flex items-center gap-1",
+                      myPickWon === true
+                        ? "bg-emerald-500/15 text-emerald-500"
+                        : myPickWon === false
+                        ? "bg-destructive/15 text-destructive"
+                        : "bg-accent/15 text-accent"
                     )}
                   >
-                    <StatusIcon className="w-3 h-3" />
-                    {cfg.label}
+                    {myPickWon === true ? "Pick Won" : myPickWon === false ? "Pick Lost" : `Picked: ${game.myPick}`}
                   </div>
-                </div>
-
-                {/* Matchup */}
-                <div className="space-y-2">
-                  {[
-                    { abbr: game.awayTeam, city: game.awayCity, score: game.awayScore, label: "Away" },
-                    { abbr: game.homeTeam, city: game.homeCity, score: game.homeScore, label: "Home" },
-                  ].map((team) => (
-                    <div key={team.abbr} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={cn(
-                            "w-7 h-7 rounded-md flex items-center justify-center text-[11px] font-bold",
-                            game.myPick === team.abbr
-                              ? "bg-zinc-900 dark:bg-zinc-50 text-zinc-50 dark:text-zinc-900"
-                              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300",
-                          )}
-                        >
-                          {team.abbr}
-                        </div>
-                        <span className="text-xs text-zinc-600 dark:text-zinc-400 truncate max-w-[100px]">
-                          {team.city}
-                        </span>
-                      </div>
-                      {isFinal && team.score !== undefined && (
-                        <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                          {team.score}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Pick result or prompt */}
-                {game.myPick ? (
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Your pick:{" "}
-                    <span
-                      className={cn(
-                        "font-semibold",
-                        myPickWon === true
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : myPickWon === false
-                          ? "text-red-600 dark:text-red-400"
-                          : "text-zinc-700 dark:text-zinc-300",
-                      )}
-                    >
-                      {game.myPick}
-                      {myPickWon === true ? " ✓" : myPickWon === false ? " ✗" : ""}
-                    </span>
-                  </p>
                 ) : (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-                    No pick yet!
-                  </p>
+                  <div className="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg inline-flex items-center gap-1 bg-destructive/10 text-destructive">
+                    No Pick Yet
+                  </div>
                 )}
               </div>
 
-              <div className="mt-auto border-t border-zinc-100 dark:border-zinc-800">
+              {/* Action button */}
+              <div className="mt-auto border-t border-border">
                 <button
+                  type="button"
                   className={cn(
-                    "w-full flex items-center justify-center gap-2",
-                    "py-2.5 px-3",
-                    "text-xs font-medium",
-                    "text-zinc-600 dark:text-zinc-400",
-                    "hover:text-zinc-900 dark:hover:text-zinc-100",
-                    "hover:bg-zinc-100 dark:hover:bg-zinc-800/50",
-                    "transition-colors duration-200",
+                    "w-full flex items-center justify-center gap-1.5 py-2.5 px-3",
+                    "text-[11px] font-bold uppercase tracking-wide",
+                    game.status === "open"
+                      ? "text-accent hover:bg-accent/10"
+                      : "text-muted-foreground hover:bg-muted",
+                    "transition-colors duration-150 rounded-b-2xl"
                   )}
                 >
                   {game.status === "open" ? "Make Pick" : "View Details"}
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
             </div>
